@@ -65,15 +65,15 @@ jobs:
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2-key.pem
-          chmod 600 ~/.ssh/ec2-key.pem
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/MyServerKeypair.pem
+          chmod 600 ~/.ssh/MyServerKeypair.pem
 
       - name: Test EC2 SSH connection
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
         run: |
-          ssh -i ~/.ssh/ec2-key.pem \
+          ssh -i ~/.ssh/MyServerKeypair.pem \
             -o StrictHostKeyChecking=no \
             -o ConnectTimeout=15 \
             "$EC2_USERNAME@$EC2_HOST" \
@@ -86,12 +86,12 @@ jobs:
         run: |
           set -e
 
-          scp -i ~/.ssh/ec2-key.pem \
+          scp -i ~/.ssh/MyServerKeypair.pem \
             -o StrictHostKeyChecking=no \
             deploy.tar.gz \
             "$EC2_USERNAME@$EC2_HOST:/tmp/deploy.tar.gz"
 
-          ssh -i ~/.ssh/ec2-key.pem \
+          ssh -i ~/.ssh/MyServerKeypair.pem \
             -o StrictHostKeyChecking=no \
             "$EC2_USERNAME@$EC2_HOST" << 'EOF'
           set -e
